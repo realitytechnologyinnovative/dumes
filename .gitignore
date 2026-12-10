@@ -36,7 +36,7 @@ db.sqlite3
 db.sqlite3-journal
 /media
 /staticfiles
-/static
+# /static is published for GitHub Pages; keep Django collect dir ignored via /staticfiles only
 *.pot
 *.pyc
 
