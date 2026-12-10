@@ -5,8 +5,11 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# Prefer GitHub Actions Pages deploy when org billing unlocks Actions.
+# Until then, the baked site is also committed at repo root for legacy Pages (main /).
+
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -35,13 +38,34 @@ jobs:
           DJANGO_SETTINGS_MODULE: dume.settings.static_build
         run: python manage.py build_static
 
+      - name: Sync published site into repo root
+        run: |
+          cp -a public/index.html public/404.html public/.nojekyll public/CNAME .
+          rm -rf about contact services projects static docs
+          cp -a public/about public/contact public/services public/projects public/static .
+          mkdir -p docs && cp -a public/. docs/
+
+      - name: Commit published site (legacy Pages fallback)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A index.html 404.html .nojekyll CNAME about contact services projects static docs
+          if git diff --cached --quiet; then
+            echo "No publish changes"
+          else
+            git commit -m "chore: refresh published static site"
+            git push
+          fi
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: public
+        continue-on-error: true
 
   deploy:
     needs: build
+    if: ${{ success() }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -50,3 +74,4 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+        continue-on-error: true
