@@ -39,12 +39,13 @@ class Command(BaseCommand):
             shutil.rmtree(output_dir)
         output_dir.mkdir(parents=True)
 
-        # Collect static assets into public/static
+        # Collect static assets into public/static (skip Django admin assets)
         call_command(
             "collectstatic",
             interactive=False,
             verbosity=1,
             clear=True,
+            ignore_patterns=["admin"],
         )
 
         client = Client()
