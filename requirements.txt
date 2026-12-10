@@ -1,9 +1,2 @@
-# Django Framework
+# Django Framework (used to bake static HTML for GitHub Pages)
 Django==4.2.16
-
-# Production server
-gunicorn==21.2.0
-whitenoise==6.6.0
-
-# PWA Support
-django-pwa==1.0.9
